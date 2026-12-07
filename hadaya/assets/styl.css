@@ -92,3 +92,5 @@ footer .flogo{width:140px;margin:0 auto 1rem;opacity:.9}
 footer{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.hero-svetlo,.svetlusky span,footer .dekor.letici{animation:none}}
 @media (max-width:760px){#had{display:none}}
+
+.soc{display:flex;gap:1.1rem;justify-content:center;margin-top:1rem}.soc a{color:inherit;opacity:.8;display:inline-flex;padding:.35rem;transition:opacity .2s,color .2s}.soc a:hover,.soc a:focus-visible{opacity:1;color:var(--fialova,#a88bff)}
