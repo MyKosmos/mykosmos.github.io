@@ -1,0 +1,94 @@
+@font-face{font-family:"Cormorant";font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"Cormorant";font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-ext-500-italic.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Cormorant";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"Cormorant";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Work Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/work-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"Work Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/work-sans-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Work Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/work-sans-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"Work Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/work-sans-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF,U+2C60-2C7F,U+A720-A7FF}
+
+:root{--noc:#0e0a10;--svestka:#281730;--fialova:#451560;--mlha:#6a4c6a;--mech:#44453d;--limet:#c4f03a;--fial:#a46bf5;--ruzova:#ff4fd8;--tyrkys:#3ff0e0;--krem:#efe9da;--sedy:#c2b6c9}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--noc) url(img/voronoi-pozadi.svg) 0 0/900px repeat;color:var(--krem);font:400 1.05rem/1.65 "Work Sans",system-ui,sans-serif;position:relative;overflow-x:hidden}
+a{color:var(--limet)}
+img{max-width:100%;display:block}
+
+.menu{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;gap:1.2rem;padding:.7rem 1.2rem;background:linear-gradient(#0e0a10dd,#0e0a1000)}
+.menu a{color:var(--krem);text-decoration:none;font-size:.9rem;letter-spacing:.04em}
+.menu a:hover{color:var(--limet)}
+.menu .odkazy{display:flex;gap:1.1rem;flex-wrap:wrap}
+.menu .jazyk{margin-left:auto;border:1px solid #efe9da66;border-radius:20px 26px 22px 28px}
+.menu .jazyk{padding:.15rem .7rem}
+@media (max-width:760px){.menu .odkazy{display:none}}
+
+/* HERO: pozadi z ChatGPT (uvod-desktop / uvod-mobil) + svetlusky + dychajici svetlo */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;background:var(--noc) url(img/uvod-desktop.webp) center/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(55% 50% at 50% 45%,#0e0a1099,#0e0a1055 60%,#0e0a1000 100%),linear-gradient(0deg,var(--noc) 0%,#0e0a1000 28%)}
+@media (max-width:760px){.hero{background-image:url(img/uvod-mobil.webp)}}
+.hero-svetlo{position:absolute;inset:0;pointer-events:none;background:radial-gradient(40% 35% at 50% 40%,#a46bf555,#0000 70%);animation:dych 7s ease-in-out infinite alternate;mix-blend-mode:screen}
+@keyframes dych{from{opacity:.35;transform:scale(.95)}to{opacity:1;transform:scale(1.08)}}
+.hero .obsah{position:relative;z-index:2;padding:6rem 1.3rem 5rem;max-width:760px}
+.hero h1{margin:0}
+.hero .logo{width:min(560px,86vw);margin:0 auto;filter:drop-shadow(0 0 22px #a46bf5aa) drop-shadow(0 0 3px #000)}
+.hero .nazev{margin:1.2rem 0 .1rem;font:500 italic clamp(1.4rem,3vw,1.9rem)/1.2 "Cormorant",Georgia,serif;text-shadow:0 2px 10px #000}
+.hero .podtitul{margin:0;color:var(--limet);font-weight:600;letter-spacing:.03em;text-shadow:0 2px 10px #000}
+.hero .kdy{margin:.9rem 0 2rem;font-size:1.2rem;letter-spacing:.04em;text-shadow:0 2px 10px #000}
+.tlacitka{display:flex;gap:.8rem;flex-wrap:wrap}
+.hero .tlacitka{justify-content:center}
+.svetlusky span{position:absolute;z-index:1;width:5px;height:5px;border-radius:50%;background:#e6ff7a;box-shadow:0 0 8px 3px #c4f03aaa;animation:svetluska 6s ease-in-out infinite}
+@keyframes svetluska{0%,100%{opacity:0;transform:translate(0,0)}30%{opacity:1}50%{transform:translate(14px,-18px)}70%{opacity:.8}}
+
+/* menu z ikon pod uvodem */
+.ikony{position:relative;z-index:3;display:flex;justify-content:center;flex-wrap:wrap;gap:1.2rem 2rem;padding:1rem 1rem 2rem;max-width:1000px;margin:-2rem auto 0}
+.ikony a{display:flex;flex-direction:column;align-items:center;gap:.3rem;color:var(--krem);text-decoration:none;font-size:.95rem;letter-spacing:.04em;transition:transform .25s}
+.ikony img{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 6px 10px #000a);transition:filter .3s}
+.ikony a:hover{transform:translateY(-4px) rotate(-2deg);color:var(--limet)}
+.ikony a:hover img{filter:drop-shadow(0 0 14px #c4f03a88) drop-shadow(0 6px 10px #000a)}
+@media (max-width:760px){.ikony{gap:1rem 1.2rem}.ikony img{width:68px;height:68px}.ikony a{font-size:.85rem}}
+
+/* dekorace z ChatGPT */
+.blok,.dve{overflow:visible}
+.dekor{position:absolute;z-index:-1;pointer-events:none;width:clamp(150px,22vw,300px);opacity:.9;filter:drop-shadow(0 0 0 #0000);transition:filter 1s,opacity 1s,transform 1.2s}
+.svit .dekor,.dve.svit .dekor{filter:drop-shadow(0 0 18px #a46bf588);opacity:1}
+.dekor.vpravo{right:-18vw;top:2rem}
+.dekor.vpravo.nahore{top:-2rem;transform:rotate(8deg)}
+.dekor.vlevo{left:-18vw;top:1rem}
+.dekor.vlevo.dole{top:auto;bottom:-1rem}
+@media (min-width:1400px){.dekor.vpravo{right:-22vw}.dekor.vlevo{left:-22vw}}
+@media (max-width:1100px){.dekor.vpravo,.dekor.vlevo{opacity:.35;width:150px}.dekor.vpravo{right:-60px}.dekor.vlevo{left:-60px}}
+.predel{position:relative;z-index:2;display:flex;justify-content:center;margin:0 auto;height:auto}
+.predel .dekor{position:static;z-index:auto;width:clamp(130px,16vw,200px);opacity:.95}
+.predel .dekor.zrcadlo{transform:scaleX(-1)}
+footer .dekor.letici{position:absolute;left:8%;top:10px;width:80px;animation:let 9s ease-in-out infinite alternate}
+@keyframes let{from{transform:translate(0,0) rotate(-6deg)}to{transform:translate(60vw,-20px) rotate(6deg)}}
+.btn{display:inline-block;padding:.75rem 1.4rem;border-radius:26px 34px 28px 36px/34px 26px 36px 28px;font-weight:600;text-decoration:none;background:var(--limet);color:var(--noc);box-shadow:0 0 22px #c4f03a55;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.obrys{background:#0e0a1088;color:var(--krem);border:1.5px solid var(--fial);box-shadow:0 0 18px #a46bf540}
+
+/* svitici had (jako cesta v moodboardu), kresli se pri scrollu */
+#had{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:1}
+#had path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+main{position:relative}
+section.blok,.dve{position:relative;z-index:2;isolation:isolate}
+
+section.blok{padding:5rem 1.3rem;max-width:860px;margin:0 auto}
+h2{font:600 clamp(2rem,4.5vw,2.8rem)/1.15 "Cormorant",Georgia,serif;margin:0 0 1.2rem;transition:text-shadow .8s}
+h2::after{content:"";display:block;width:110px;height:12px;margin-top:.5rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 12'%3E%3Cpath d='M2 6 C 14 0, 22 12, 34 6 S 54 0, 66 6 S 86 12, 98 6 S 106 2, 108 4' fill='none' stroke='%23c4f03a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat}
+.svit h2{text-shadow:0 0 18px #c4f03a77,0 0 42px #a46bf555}
+.uvod{font-size:1.15rem}
+.pozn{color:var(--sedy);font-size:.92rem}
+.karta{background:radial-gradient(120% 90% at 0 0,#451560dd,#1a0f1fee 70%);border:1.5px solid #a46bf544;border-radius:42px 70px 38px 80px/60px 36px 74px 44px;padding:1.6rem 1.6rem 1.8rem;transition:box-shadow .8s,border-color .8s}
+.karta.svit{border-color:#c4f03a88;box-shadow:0 0 34px #a46bf533 inset,0 0 26px #c4f03a22}
+.dve{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;max-width:860px;margin:0 auto;padding:0 1.3rem 3rem}
+@media (max-width:760px){.dve{grid-template-columns:1fr}}
+.karta h3{margin:0 0 .5rem;font:500 italic 1.6rem/1.2 "Cormorant",Georgia,serif;color:var(--limet)}
+.upresni{color:var(--ruzova);font-style:italic}
+.blok p,.karta p{text-shadow:0 1px 8px #0e0a10}
+
+
+footer{position:relative;z-index:2;padding:3rem 1.3rem 4rem;text-align:center;color:var(--sedy);font-size:.9rem;border-top:1px solid #ffffff14}
+footer .flogo{width:140px;margin:0 auto 1rem;opacity:.9}
+footer{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.hero-svetlo,.svetlusky span,footer .dekor.letici{animation:none}}
+@media (max-width:760px){#had{display:none}}
