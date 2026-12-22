@@ -1,5 +1,5 @@
 /* Hadaya: stránka z obrázku Hadaya_Martin_1. Barvy jsou odebrané z obrázku, noční jsou z návrhu Lesní noc. */
-:root{color-scheme:light;--papir:#feedcd;--inkoust:#2e1026;--malina:#ad1f5a;--voda:#4fc4c9;--broskev:#fdb067;--zem:#3b1530;--odkaz:#951a4e;--panel:#fff8e6;--stin:rgba(46,16,38,.22);--tlacitko:#ad1f5a;--tlacitko-nad:#2e1026;--tlacitko-text:#fff8e6;--obrys:#2e1026;--pata0:rgba(59,21,48,0);--pata1:rgba(59,21,48,.62);--pata-text:#feedcd;--pismo:"Alegreya Sans","Trebuchet MS",system-ui,sans-serif;--titul:var(--pismo);--tucnost:700}
+:root{color-scheme:light;--papir:#feedcd;--inkoust:#2e1026;--malina:#ad1f5a;--voda:#4fc4c9;--broskev:#fdb067;--zem:#3b1530;--odkaz:#951a4e;--panel:#fff8e6;--stin:rgba(46,16,38,.22);--tlacitko:#ad1f5a;--tlacitko-nad:#2e1026;--tlacitko-text:#fff8e6;--obrys:#2e1026;--pata0:rgba(59,21,48,0);--pata1:rgba(59,21,48,.62);--pata-text:#feedcd;--pismo:"Alegreya Sans","Trebuchet MS",system-ui,sans-serif;--titul:Megrim,var(--pismo);--tucnost:400;--tah:.028em;--k:1.14}
 :root.noc{color-scheme:dark;--papir:#14291f;--inkoust:#feedcd;--malina:#fdb067;--zem:#0a140f;--odkaz:#fdb067;--panel:#1f3b2d;--stin:rgba(0,0,0,.45);--tlacitko:#3b7d2a;--tlacitko-nad:#2c611f;--tlacitko-text:#fff4dd;--obrys:#fdb067;--pata0:rgba(10,20,15,0);--pata1:rgba(10,20,15,.7)}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--papir);scroll-padding:88px 0 34vh;-webkit-text-size-adjust:100%}
@@ -10,10 +10,11 @@ a{color:var(--odkaz);text-underline-offset:.18em;text-decoration-thickness:.08em
 a:hover{text-decoration-thickness:.16em}
 :focus-visible{outline:3px solid var(--inkoust);outline-offset:4px;border-radius:4px}
 h1,h2,h3,p{margin:0}
-h2,h3,.nazev,.kdy{font-family:var(--titul);font-weight:var(--tucnost);line-height:1.08}
+/* Megrim je jen jeden velmi tenký řez: --tah ho obtáhne stejnou barvou, --k srovná výšku písmen s Alegreya Sans */
+h2,h3,.nazev,.kdy{font-family:var(--titul);font-weight:var(--tucnost);line-height:1.08;-webkit-text-stroke:var(--tah) currentColor;font-synthesis:none}
 h2,h3,.nazev{text-wrap:balance}
-h2{font-size:clamp(2.1rem,4vw,3.1rem)}
-h3{font-size:clamp(1.5rem,2.3vw,1.85rem)}
+h2{font-size:calc(clamp(2.1rem,4vw,3.1rem)*var(--k))}
+h3{font-size:calc(clamp(1.5rem,2.3vw,1.85rem)*var(--k))}
 p{text-wrap:pretty}
 .skip{position:fixed;z-index:20;left:16px;top:-80px;background:var(--inkoust);color:var(--papir);padding:12px 18px}
 .skip:focus{top:12px}
@@ -68,9 +69,11 @@ p{text-wrap:pretty}
 .logo,.logo-konec{will-change:transform}
 .logo img{position:static;width:100%;height:100%}
 .podtitul{font-size:clamp(1.15rem,1.9vw,1.45rem);line-height:1.3}
-.kdy{display:flex;flex-wrap:wrap;justify-content:center;gap:2px .9em;font-size:clamp(1.45rem,2.4vw,1.9rem);line-height:1.2;color:var(--malina);margin-top:.25em}
+.kdy{display:flex;flex-wrap:wrap;justify-content:center;gap:2px .9em;font-size:calc(clamp(1.45rem,2.4vw,1.9rem)*var(--k));line-height:1.2;color:var(--malina);margin-top:.25em}
+/* datum leží přes kopce, proto silnější tah; v úvodu je menší, aby zůstalo ve světlém místě */
+.kdy{--tah:.045em}.pod .kdy{--k:1}
 /* na nízké obrazovce je datum menší, aby se vešlo do světlého místa mezi kopci */
-.pod .kdy{font-size:min(clamp(1.45rem,2.4vw,1.9rem),max(1.2rem,3.4vh))}
+.pod .kdy{font-size:calc(min(clamp(1.45rem,2.4vw,1.9rem),max(1.2rem,3.4vh))*var(--k))}
 
 /* v noci měkké ztmavení kolem písma v úvodu, kde za ním svítí ornament */
 .noc .pod{text-shadow:0 0 .2em var(--papir),0 0 .55em var(--papir),0 0 1em var(--papir)}
@@ -95,12 +98,12 @@ p{text-wrap:pretty}
 .radek{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:14px 40px;padding:clamp(28px,4.5vh,44px) 0;background:repeating-linear-gradient(90deg,var(--voda) 0 14px,transparent 14px 24px) top/100% 2px no-repeat}
 .radek>div>*+*{margin-top:18px}
 .radek .hlavni-vec{font-size:clamp(1.2rem,1.8vw,1.4rem);line-height:1.35}
-#vstupenky h3{font-size:clamp(1.9rem,3.2vw,2.5rem);color:var(--malina)}
+#vstupenky h3{font-size:calc(clamp(1.9rem,3.2vw,2.5rem)*var(--k));color:var(--malina)}
 
 .dvojice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px clamp(40px,8vw,110px);padding-block:clamp(80px,14vh,150px)}
 .dvojice>div>*+*{margin-top:20px}
 .dvojice>div:last-child{margin-top:clamp(0px,9vw,120px)}
-.dvojice h2,.aktuality h2{font-size:clamp(1.9rem,3.2vw,2.5rem)}
+.dvojice h2,.aktuality h2{font-size:calc(clamp(1.9rem,3.2vw,2.5rem)*var(--k))}
 .pozn{font-size:1rem}
 
 .aktuality{padding-block:clamp(60px,10vh,110px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:20px 40px}
@@ -123,8 +126,8 @@ p{text-wrap:pretty}
 .udoli .datum{position:relative;z-index:1;width:fit-content;margin:auto}
 /* polohu a velikost podle originálu nastavuje umisti() ve scena.js, síť za logem kreslí plátno */
 .logo-konec{position:absolute;left:12%;top:30%;width:76%;height:auto;opacity:0}
-.udoli .nazev{font-size:clamp(1.8rem,3vw,2.6rem)}
-.udoli .kdy{font-size:clamp(1.3rem,2vw,1.7rem);margin-top:.3em}
+.udoli .nazev{font-size:calc(clamp(1.8rem,3vw,2.6rem)*var(--k))}
+.udoli .kdy{font-size:calc(clamp(1.3rem,2vw,1.7rem)*var(--k));margin-top:.3em}
 
 .pata{position:relative;z-index:3;margin-top:-81px;min-height:81px;background:linear-gradient(var(--pata0),var(--pata1) 70%);color:var(--pata-text);transition:opacity .6s;display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding:18px clamp(20px,4vw,48px) calc(18px + env(safe-area-inset-bottom,0px));font-size:1.0625rem}
 .pata a{color:inherit;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
