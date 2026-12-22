@@ -1,11 +1,12 @@
-/* Hadaya: stránka z obrázku Hadaya_Martin_1. Barvy jsou odebrané z obrázku. */
-:root{color-scheme:light;--papir:#feedcd;--inkoust:#2e1026;--malina:#ad1f5a;--voda:#4fc4c9;--broskev:#fdb067;--zem:#3b1530;--pismo:"Alegreya Sans","Trebuchet MS",system-ui,sans-serif;--titul:var(--pismo);--tucnost:700}
+/* Hadaya: stránka z obrázku Hadaya_Martin_1. Barvy jsou odebrané z obrázku, noční jsou z návrhu Lesní noc. */
+:root{color-scheme:light;--papir:#feedcd;--inkoust:#2e1026;--malina:#ad1f5a;--voda:#4fc4c9;--broskev:#fdb067;--zem:#3b1530;--odkaz:#951a4e;--panel:#fff8e6;--stin:rgba(46,16,38,.22);--tlacitko:#ad1f5a;--tlacitko-nad:#2e1026;--tlacitko-text:#fff8e6;--obrys:#2e1026;--pata0:rgba(59,21,48,0);--pata1:rgba(59,21,48,.62);--pata-text:#feedcd;--pismo:"Alegreya Sans","Trebuchet MS",system-ui,sans-serif;--titul:var(--pismo);--tucnost:700}
+:root.noc{color-scheme:dark;--papir:#14291f;--inkoust:#feedcd;--malina:#fdb067;--zem:#0a140f;--odkaz:#fdb067;--panel:#1f3b2d;--stin:rgba(0,0,0,.45);--tlacitko:#3b7d2a;--tlacitko-nad:#2c611f;--tlacitko-text:#fff4dd;--obrys:#fdb067;--pata0:rgba(10,20,15,0);--pata1:rgba(10,20,15,.7)}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--papir);scroll-padding:88px 0 34vh;-webkit-text-size-adjust:100%}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;color:var(--inkoust);font:400 1.1875rem/1.5 var(--pismo);overflow-x:clip}
 img{display:block;max-width:100%}
-a{color:#951a4e;text-underline-offset:.18em;text-decoration-thickness:.08em}
+a{color:var(--odkaz);text-underline-offset:.18em;text-decoration-thickness:.08em}
 a:hover{text-decoration-thickness:.16em}
 :focus-visible{outline:3px solid var(--inkoust);outline-offset:4px;border-radius:4px}
 h1,h2,h3,p{margin:0}
@@ -37,14 +38,18 @@ p{text-wrap:pretty}
 .znacka img{height:88px;width:auto;margin-top:-2px;max-width:none}
 .hlavni{display:flex;gap:28px}
 .jazyk{min-width:44px;justify-content:center}
-.klid{min-width:44px;justify-content:center;border:0;background:none;padding:0;cursor:pointer}
-.klid[hidden]{display:none}
+.klid,.rezim{min-width:44px;justify-content:center;border:0;background:none;padding:0;cursor:pointer}
+.klid[hidden],.rezim[hidden]{display:none}
+/* ve dne je vidět měsíc, v noci slunce: symbol ukazuje, na co se přepne */
+.rezim .slunce,.noc .rezim .mesic{display:none}.noc .rezim .slunce{display:block}
 .menu{position:relative}
 .menu summary{cursor:pointer;list-style:none;gap:10px}
 .menu summary::-webkit-details-marker{display:none}
 .menu summary svg{display:block}
-.menu nav{position:absolute;right:0;width:max-content;top:52px;background:#fff8e6;padding:12px 28px;display:grid;box-shadow:0 14px 50px rgba(46,16,38,.22);border-radius:14px;white-space:nowrap;max-height:calc(100vh - 90px);overflow:auto}
+.menu nav{position:absolute;right:0;width:max-content;top:52px;background:var(--panel);padding:12px 28px;display:grid;box-shadow:0 14px 50px var(--stin);border-radius:14px;white-space:nowrap;max-height:calc(100vh - 90px);overflow:auto}
 @media(max-width:860px){.hlavni{display:none}.hlava{gap:8px 16px}.znacka img{height:66px;margin-top:-3px}}
+@media(max-width:480px){.hlava{gap:8px 4px}}
+@media(max-width:350px){.hlava{gap:0}}
 
 /* obsah */
 .obsah{position:relative;z-index:1}
@@ -67,13 +72,16 @@ p{text-wrap:pretty}
 /* na nízké obrazovce je datum menší, aby se vešlo do světlého místa mezi kopci */
 .pod .kdy{font-size:min(clamp(1.45rem,2.4vw,1.9rem),max(1.2rem,3.4vh))}
 
-.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;min-height:52px;padding:.55em 1.7em;color:#fff8e6;font-weight:700;text-decoration:none}
-.btn::before,.btn.obrysovy::after{content:"";position:absolute;z-index:-1;inset:0;background:var(--malina);clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);transition:background-color .2s}
-.btn:hover::before{background:var(--inkoust)}
+/* v noci měkké ztmavení kolem písma v úvodu, kde za ním svítí ornament */
+.noc .pod{text-shadow:0 0 .2em var(--papir),0 0 .55em var(--papir),0 0 1em var(--papir)}
+
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;min-height:52px;padding:.55em 1.7em;color:var(--tlacitko-text);font-weight:700;text-decoration:none}
+.btn::before,.btn.obrysovy::after{content:"";position:absolute;z-index:-1;inset:0;background:var(--tlacitko);clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);transition:background-color .2s}
+.btn:hover::before{background:var(--tlacitko-nad)}
 .btn.obrysovy{color:var(--inkoust)}
-.btn.obrysovy::before{background:var(--inkoust);z-index:-2}
+.btn.obrysovy::before{background:var(--obrys);z-index:-2}
 .btn.obrysovy::after{inset:2.5px 3px;background:var(--papir)}
-.btn.obrysovy:hover::after{background:#fff8e6}
+.btn.obrysovy:hover::after{background:var(--panel)}
 .tlacitka{display:flex;flex-wrap:wrap;gap:12px}
 .bude{border-bottom:2px dashed var(--voda);padding-bottom:.05em;font-weight:700}
 
@@ -118,9 +126,9 @@ p{text-wrap:pretty}
 .udoli .nazev{font-size:clamp(1.8rem,3vw,2.6rem)}
 .udoli .kdy{font-size:clamp(1.3rem,2vw,1.7rem);margin-top:.3em}
 
-.pata{position:relative;z-index:3;margin-top:-81px;min-height:81px;background:linear-gradient(rgba(59,21,48,0),rgba(59,21,48,.62) 70%);color:var(--papir);transition:opacity .6s;display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding:18px clamp(20px,4vw,48px) calc(18px + env(safe-area-inset-bottom,0px));font-size:1.0625rem}
+.pata{position:relative;z-index:3;margin-top:-81px;min-height:81px;background:linear-gradient(var(--pata0),var(--pata1) 70%);color:var(--pata-text);transition:opacity .6s;display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding:18px clamp(20px,4vw,48px) calc(18px + env(safe-area-inset-bottom,0px));font-size:1.0625rem}
 .pata a{color:inherit;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
-.pata :focus-visible{outline-color:var(--papir)}
+.pata :focus-visible{outline-color:var(--pata-text)}
 .pata p{margin-right:auto}
 /* patička leží průhledně přes krajinu a ukáže se až na úplném konci stránky */
 .js .pata:not(.videt,:focus-within){opacity:0;pointer-events:none}

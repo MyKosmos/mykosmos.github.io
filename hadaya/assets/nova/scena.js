@@ -10,35 +10,41 @@ let stop=false; // true = nic se nehýbe samo. Pohyb běží hned na každém za
 let HX=[],W=1,H=1,D=1,S=1,L=1,P=1,posun=0,vrch=1e9,delka=1,cas=0,y=scrollY,beh=0,posl=-1e4,maxY=1,lichy=0,kz=0; // kz = krytí závěrečného loga
 // složení obrazu na obrazovce v úvodu a v závěru: C měřítko, d kolik obrazu je vidět pod pramenem řeky, spodek, zn = poloha a měřítko loga, měřítko obrazu, horní okraj sítě
 let uv={C:1,d:246,spodek:1,zn:[0,0,1,1,0]},za={C:1,d:246,spodek:1,zn:[0,0,1,1,0]}
+// Denní a noční režim (Jan 22. 12.). Noc má vlastní obrázky ve složce noc/ a tyto hodnoty:
+// kopce = barva v seznamu kopců, hory = krytí hor (ve dne 70 % jako v předloze), zare = světlo nad údolím, orn = krytí ornamentu (na tmě bílá svítí víc)
+const DEN={kopce:0,hory:.7,zare:[721,1507,290,190,'255,250,240',.36,.31],orn:.7},NOC={kopce:1,hory:.92,zare:[630,1530,430,300,'255,226,170',.8,.3],orn:.4};
+const koren=document.documentElement;let noc=koren.classList.contains('noc'),R=noc?NOC:DEN,podDole=0; // podDole = spodní okraj data v úvodu
+const cesta=(n,v)=>A+(v?'noc/'+n.replace('.avif','.webp').replace('tmave','svetle'):n);
 // AVIF je menší; kde ho prohlížeč neumí, načte se stejný obrázek ve WebP
-const nahraj=n=>{const i=new Image();i.onload=()=>krok(0,1);i.onerror=()=>{i.onerror=null;i.src=A+n.replace('.avif','.webp')};i.src=A+n;return i};
+const nahraj=(n,v)=>{const i=new Image();i.hotov=new Promise(ok=>{i.onload=()=>{ok();krok(0,1)};i.onerror=()=>{i.onerror=ok;i.src=cesta(n,v).replace('.avif','.webp')}});i.src=cesta(n,v);return i};
+const sada=v=>({atlas:nahraj('hexy.webp',v),svah:nahraj('svah.avif',v),skvrny:['oranzove','tyrkysove','ruzove'].map(n=>nahraj('skvrny-'+n+'.avif',v))});
 // Každý šestiúhelník má vlastní malé plátno. Safari jinak při každém kreslení znovu vyřezává kus velkého obrázku a obloha pak trvá desetkrát déle.
-let atlas=new Image();atlas.onload=()=>{atlas.hotovo=true;rozrez()};atlas.src=A+'hexy.webp';
+let {atlas,svah,skvrny}=sada(noc);{const a=atlas;a.hotov.then(()=>{a.hotovo=true;rozrez()})}
 function rozrez(){
   if(!HX.length||!atlas||!atlas.hotovo)return;
   const e=atlas.naturalWidth/2048;
   for(const h of HX){
     // výřez začíná na násobku 4, aby se zmenšoval stejně jako celý obrázek
-    const x=Math.floor(h[0]*e),y=Math.floor(h[1]*e),w=Math.ceil((h[0]+h[2])*e)-x,v=Math.ceil((h[1]+h[3])*e)-y,X=x-x%4,Y=y-y%4,c=document.createElement('canvas');
+    const x=Math.floor(h[0]*e),y=Math.floor(h[1]*e),w=Math.ceil((h[0]+h[2])*e)-x,v=Math.ceil((h[1]+h[3])*e)-y,X=x-x%4,Y=y-y%4,c=h[12]?h[12][0]:document.createElement('canvas'); // při změně režimu se plátna použijí znovu, šetří paměť
+    
     c.width=Math.ceil((x+w-X)/4)*4;c.height=Math.ceil((y+v-Y)/4)*4;c.getContext('2d').drawImage(atlas,x,y,w,v,x-X,y-Y,w,v);
     h[12]=[c,X/e-h[0]-h[4],Y/e-h[1]-h[5],c.width/e,c.height/e]}
   atlas=null;krok(0,1); // velký obrázek už není potřeba, uvolní paměť
 }
-const skvrny=['oranzove','tyrkysove','ruzove'].map(n=>nahraj('skvrny-'+n+'.avif'));
 // Krajina se kreslí do jednoho plátna velikosti obrazovky. Dřív to byly velké vrstvy v HTML a iPhonu na nich došla paměť.
 // vzdálené kopce: ostré obrysy podle originálu, od nejvzdálenějšího
 const kopce=[
-['#fbb876','M-700 1200C-674.5 1204 -610.9 1219.8 -560 1222C-509.1 1224.2 -470.9 1207.6 -420 1212C-369.1 1216.4 -327.3 1236.9 -280 1246C-232.7 1255.1 -200 1256.5 -160 1262C-120 1267.5 -89.1 1272.4 -60 1276C-30.9 1279.6 -21.8 1279.1 0 1282C21.8 1284.9 41.8 1290.4 60 1292C78.2 1293.6 85.5 1290.1 100 1291C114.5 1291.9 121.8 1289.2 140 1297C158.2 1304.8 181.8 1325.1 200 1334C218.2 1342.9 225.5 1341.3 240 1346C254.5 1350.7 267.3 1355.1 280 1360C292.7 1364.9 297.3 1363.4 310 1373C322.7 1382.6 333.6 1399.2 350 1413C366.4 1426.8 382.7 1440.1 400 1449C417.3 1457.9 431.4 1454.2 445 1462C458.6 1469.8 463.2 1479.3 475 1492C486.8 1504.7 495.5 1516 510 1532C524.5 1548 538.6 1566 555 1580C571.4 1594 582.7 1600.8 600 1609C617.3 1617.2 633.6 1622.6 650 1625C666.4 1627.4 676.4 1623.8 690 1622C703.6 1620.2 712.3 1619 725 1615C737.7 1611 746.4 1607.8 760 1600C773.6 1592.2 783.6 1582.7 800 1572C816.4 1561.3 831.8 1552.3 850 1541C868.2 1529.7 880 1523.5 900 1510C920 1496.5 934.5 1482.3 960 1467C985.5 1451.7 1014.5 1438.4 1040 1426C1065.5 1413.6 1078.2 1409.7 1100 1399C1121.8 1388.3 1138.2 1379 1160 1367C1181.8 1355 1198.2 1344.1 1220 1333C1241.8 1321.9 1258.2 1314.4 1280 1306C1301.8 1297.6 1318.2 1293 1340 1287C1361.8 1281 1381.8 1276.5 1400 1273C1418.2 1269.5 1414.5 1270 1440 1268C1465.5 1266 1496.4 1260.5 1540 1262C1583.6 1263.5 1629.1 1278.2 1680 1276C1730.9 1273.8 1769.1 1252.5 1820 1250C1870.9 1247.5 1901.8 1264.5 1960 1262C2018.2 1259.5 2107.3 1240.7 2140 1236V2050H-700Z'],
-['#fd953b','M-700 1330C-674.5 1335.8 -610.9 1358.7 -560 1362C-509.1 1365.3 -470.9 1345.5 -420 1348C-369.1 1350.5 -330.9 1370.2 -280 1376C-229.1 1381.8 -190.9 1377.5 -140 1380C-89.1 1382.5 -40 1389.6 0 1390C40 1390.4 58.2 1381.5 80 1382C101.8 1382.5 105.5 1386.6 120 1393C134.5 1399.4 147.3 1409.2 160 1417C172.7 1424.8 176.4 1431.8 190 1436C203.6 1440.2 221 1435.5 235 1440C249 1444.5 255.2 1452.8 267 1461C278.8 1469.2 287.6 1476.6 300 1485C312.4 1493.4 321.4 1497.4 335 1507C348.6 1516.6 360.5 1527.5 375 1538C389.5 1548.5 395.9 1554.1 415 1565C434.1 1575.9 459.1 1588 480 1598C500.9 1608 512.7 1613.1 530 1620C547.3 1626.9 557.7 1631.3 575 1636C592.3 1640.7 605.9 1644.2 625 1646C644.1 1647.8 657.3 1648.7 680 1646C702.7 1643.3 728.2 1635 750 1631C771.8 1627 781.8 1630.4 800 1624C818.2 1617.6 831.8 1605.8 850 1596C868.2 1586.2 880 1577.8 900 1570C920 1562.2 938.2 1559 960 1553C981.8 1547 998.2 1543.2 1020 1537C1041.8 1530.8 1054.5 1526.5 1080 1519C1105.5 1511.5 1134.5 1507.6 1160 1496C1185.5 1484.4 1198.2 1469.9 1220 1455C1241.8 1440.1 1261.8 1426.9 1280 1414C1298.2 1401.1 1305.5 1394.2 1320 1384C1334.5 1373.8 1345.5 1364.9 1360 1358C1374.5 1351.1 1385.5 1349.6 1400 1346C1414.5 1342.4 1410.9 1341.6 1440 1338C1469.1 1334.4 1512.7 1323.5 1560 1326C1607.3 1328.5 1649.1 1351.3 1700 1352C1750.9 1352.7 1785.5 1331.1 1840 1330C1894.5 1328.9 1945.5 1348.5 2000 1346C2054.5 1343.5 2114.5 1321.5 2140 1316V2050H-700Z'],
-['#fe7354','M-700 1440C-667.3 1444 -585.5 1460.2 -520 1462C-454.5 1463.8 -405.5 1447.1 -340 1450C-274.5 1452.9 -221.8 1471.5 -160 1478C-98.2 1484.5 -47.3 1482.5 0 1486C47.3 1489.5 63.6 1493.7 100 1497C136.4 1500.3 164.9 1499.6 200 1504C235.1 1508.4 268.8 1515.5 293 1521C317.2 1526.5 316.6 1527.3 333 1534C349.4 1540.7 364.8 1549.3 383 1558C401.2 1566.7 415.4 1573.6 433 1582C450.6 1590.4 464.2 1595.8 480 1604C495.8 1612.2 505.5 1620.6 520 1627C534.5 1633.4 545.5 1635 560 1639C574.5 1643 585.5 1644.5 600 1649C614.5 1653.5 623.6 1659.1 640 1664C656.4 1668.9 671.8 1675.3 690 1676C708.2 1676.7 723.6 1672 740 1668C756.4 1664 761.8 1658.9 780 1654C798.2 1649.1 818.2 1647.7 840 1641C861.8 1634.3 878.2 1624.5 900 1617C921.8 1609.5 938.2 1608 960 1600C981.8 1592 1001.8 1581 1020 1573C1038.2 1565 1041.8 1562.5 1060 1556C1078.2 1549.5 1094.5 1545.4 1120 1537C1145.5 1528.6 1167.3 1522.9 1200 1510C1232.7 1497.1 1270.9 1478.7 1300 1466C1329.1 1453.3 1334.5 1449.5 1360 1440C1385.5 1430.5 1400 1420.5 1440 1414C1480 1407.5 1525.5 1401.5 1580 1404C1634.5 1406.5 1681.8 1426.9 1740 1428C1798.2 1429.1 1827.3 1410.7 1900 1410C1972.7 1409.3 2096.4 1421.5 2140 1424V2050H-700Z'],
-['#fe6937','M-700 1540C-645.5 1542.2 -494.5 1548 -400 1552C-305.5 1556 -252.7 1557.3 -180 1562C-107.3 1566.7 -50.9 1574 0 1578C50.9 1582 63.6 1584 100 1584C136.4 1584 170.9 1577.3 200 1578C229.1 1578.7 235.8 1584.4 260 1588C284.2 1591.6 307.5 1593.3 333 1598C358.5 1602.7 375.6 1606.4 400 1614C424.4 1621.6 441.5 1630.2 467 1640C492.5 1649.8 512.2 1661.1 540 1668C567.8 1674.9 576.4 1676.2 620 1678C663.6 1679.8 736.4 1680.9 780 1678C823.6 1675.1 838.2 1667.6 860 1662C881.8 1656.4 880.5 1650.5 900 1647C919.5 1643.5 937.9 1649.4 967 1643C996.1 1636.6 1032.2 1619.8 1060 1612C1087.8 1604.2 1094.5 1606 1120 1600C1145.5 1594 1167.3 1586.6 1200 1579C1232.7 1571.4 1263.6 1569.1 1300 1558C1336.4 1546.9 1374.5 1526.4 1400 1518C1425.5 1509.6 1385.5 1511.6 1440 1512C1494.5 1512.4 1572.7 1522.2 1700 1520C1827.3 1517.8 2060 1503.6 2140 1500V2050H-700Z']
-].map(([b,d])=>[b,new Path2D(d)]);
+['#fbb876','#33472f','M-700 1200C-674.5 1204 -610.9 1219.8 -560 1222C-509.1 1224.2 -470.9 1207.6 -420 1212C-369.1 1216.4 -327.3 1236.9 -280 1246C-232.7 1255.1 -200 1256.5 -160 1262C-120 1267.5 -89.1 1272.4 -60 1276C-30.9 1279.6 -21.8 1279.1 0 1282C21.8 1284.9 41.8 1290.4 60 1292C78.2 1293.6 85.5 1290.1 100 1291C114.5 1291.9 121.8 1289.2 140 1297C158.2 1304.8 181.8 1325.1 200 1334C218.2 1342.9 225.5 1341.3 240 1346C254.5 1350.7 267.3 1355.1 280 1360C292.7 1364.9 297.3 1363.4 310 1373C322.7 1382.6 333.6 1399.2 350 1413C366.4 1426.8 382.7 1440.1 400 1449C417.3 1457.9 431.4 1454.2 445 1462C458.6 1469.8 463.2 1479.3 475 1492C486.8 1504.7 495.5 1516 510 1532C524.5 1548 538.6 1566 555 1580C571.4 1594 582.7 1600.8 600 1609C617.3 1617.2 633.6 1622.6 650 1625C666.4 1627.4 676.4 1623.8 690 1622C703.6 1620.2 712.3 1619 725 1615C737.7 1611 746.4 1607.8 760 1600C773.6 1592.2 783.6 1582.7 800 1572C816.4 1561.3 831.8 1552.3 850 1541C868.2 1529.7 880 1523.5 900 1510C920 1496.5 934.5 1482.3 960 1467C985.5 1451.7 1014.5 1438.4 1040 1426C1065.5 1413.6 1078.2 1409.7 1100 1399C1121.8 1388.3 1138.2 1379 1160 1367C1181.8 1355 1198.2 1344.1 1220 1333C1241.8 1321.9 1258.2 1314.4 1280 1306C1301.8 1297.6 1318.2 1293 1340 1287C1361.8 1281 1381.8 1276.5 1400 1273C1418.2 1269.5 1414.5 1270 1440 1268C1465.5 1266 1496.4 1260.5 1540 1262C1583.6 1263.5 1629.1 1278.2 1680 1276C1730.9 1273.8 1769.1 1252.5 1820 1250C1870.9 1247.5 1901.8 1264.5 1960 1262C2018.2 1259.5 2107.3 1240.7 2140 1236V2050H-700Z'],
+['#fd953b','#68592f','M-700 1330C-674.5 1335.8 -610.9 1358.7 -560 1362C-509.1 1365.3 -470.9 1345.5 -420 1348C-369.1 1350.5 -330.9 1370.2 -280 1376C-229.1 1381.8 -190.9 1377.5 -140 1380C-89.1 1382.5 -40 1389.6 0 1390C40 1390.4 58.2 1381.5 80 1382C101.8 1382.5 105.5 1386.6 120 1393C134.5 1399.4 147.3 1409.2 160 1417C172.7 1424.8 176.4 1431.8 190 1436C203.6 1440.2 221 1435.5 235 1440C249 1444.5 255.2 1452.8 267 1461C278.8 1469.2 287.6 1476.6 300 1485C312.4 1493.4 321.4 1497.4 335 1507C348.6 1516.6 360.5 1527.5 375 1538C389.5 1548.5 395.9 1554.1 415 1565C434.1 1575.9 459.1 1588 480 1598C500.9 1608 512.7 1613.1 530 1620C547.3 1626.9 557.7 1631.3 575 1636C592.3 1640.7 605.9 1644.2 625 1646C644.1 1647.8 657.3 1648.7 680 1646C702.7 1643.3 728.2 1635 750 1631C771.8 1627 781.8 1630.4 800 1624C818.2 1617.6 831.8 1605.8 850 1596C868.2 1586.2 880 1577.8 900 1570C920 1562.2 938.2 1559 960 1553C981.8 1547 998.2 1543.2 1020 1537C1041.8 1530.8 1054.5 1526.5 1080 1519C1105.5 1511.5 1134.5 1507.6 1160 1496C1185.5 1484.4 1198.2 1469.9 1220 1455C1241.8 1440.1 1261.8 1426.9 1280 1414C1298.2 1401.1 1305.5 1394.2 1320 1384C1334.5 1373.8 1345.5 1364.9 1360 1358C1374.5 1351.1 1385.5 1349.6 1400 1346C1414.5 1342.4 1410.9 1341.6 1440 1338C1469.1 1334.4 1512.7 1323.5 1560 1326C1607.3 1328.5 1649.1 1351.3 1700 1352C1750.9 1352.7 1785.5 1331.1 1840 1330C1894.5 1328.9 1945.5 1348.5 2000 1346C2054.5 1343.5 2114.5 1321.5 2140 1316V2050H-700Z'],
+['#fe7354','#a86a35','M-700 1440C-667.3 1444 -585.5 1460.2 -520 1462C-454.5 1463.8 -405.5 1447.1 -340 1450C-274.5 1452.9 -221.8 1471.5 -160 1478C-98.2 1484.5 -47.3 1482.5 0 1486C47.3 1489.5 63.6 1493.7 100 1497C136.4 1500.3 164.9 1499.6 200 1504C235.1 1508.4 268.8 1515.5 293 1521C317.2 1526.5 316.6 1527.3 333 1534C349.4 1540.7 364.8 1549.3 383 1558C401.2 1566.7 415.4 1573.6 433 1582C450.6 1590.4 464.2 1595.8 480 1604C495.8 1612.2 505.5 1620.6 520 1627C534.5 1633.4 545.5 1635 560 1639C574.5 1643 585.5 1644.5 600 1649C614.5 1653.5 623.6 1659.1 640 1664C656.4 1668.9 671.8 1675.3 690 1676C708.2 1676.7 723.6 1672 740 1668C756.4 1664 761.8 1658.9 780 1654C798.2 1649.1 818.2 1647.7 840 1641C861.8 1634.3 878.2 1624.5 900 1617C921.8 1609.5 938.2 1608 960 1600C981.8 1592 1001.8 1581 1020 1573C1038.2 1565 1041.8 1562.5 1060 1556C1078.2 1549.5 1094.5 1545.4 1120 1537C1145.5 1528.6 1167.3 1522.9 1200 1510C1232.7 1497.1 1270.9 1478.7 1300 1466C1329.1 1453.3 1334.5 1449.5 1360 1440C1385.5 1430.5 1400 1420.5 1440 1414C1480 1407.5 1525.5 1401.5 1580 1404C1634.5 1406.5 1681.8 1426.9 1740 1428C1798.2 1429.1 1827.3 1410.7 1900 1410C1972.7 1409.3 2096.4 1421.5 2140 1424V2050H-700Z'],
+['#fe6937','#d9803f','M-700 1540C-645.5 1542.2 -494.5 1548 -400 1552C-305.5 1556 -252.7 1557.3 -180 1562C-107.3 1566.7 -50.9 1574 0 1578C50.9 1582 63.6 1584 100 1584C136.4 1584 170.9 1577.3 200 1578C229.1 1578.7 235.8 1584.4 260 1588C284.2 1591.6 307.5 1593.3 333 1598C358.5 1602.7 375.6 1606.4 400 1614C424.4 1621.6 441.5 1630.2 467 1640C492.5 1649.8 512.2 1661.1 540 1668C567.8 1674.9 576.4 1676.2 620 1678C663.6 1679.8 736.4 1680.9 780 1678C823.6 1675.1 838.2 1667.6 860 1662C881.8 1656.4 880.5 1650.5 900 1647C919.5 1643.5 937.9 1649.4 967 1643C996.1 1636.6 1032.2 1619.8 1060 1612C1087.8 1604.2 1094.5 1606 1120 1600C1145.5 1594 1167.3 1586.6 1200 1579C1232.7 1571.4 1263.6 1569.1 1300 1558C1336.4 1546.9 1374.5 1526.4 1400 1518C1425.5 1509.6 1385.5 1511.6 1440 1512C1494.5 1512.4 1572.7 1522.2 1700 1520C1827.3 1517.8 2060 1503.6 2140 1500V2050H-700Z']
+].map(([b,n,d])=>[[b,n],new Path2D(d)]);
 // ornament je ostrá vektorová kresba; překreslí se jednou do pláten potřebné velikosti (iPhone by ji každý snímek počítal pomalu).
 // Čeká se na onload: rozměr SVG je známý dřív než kresba a plátno by zůstalo prázdné.
 const orn=['vnejsi','stredni','vnitrni','jadro'].map(n=>{const i=new Image();i.onload=()=>{i.hotovo=true;platna();krok(0,1)};i.src=A+'ornament-'+n+'.svg';return i}),ornP=[];
-function platna(){for(const p of polo)for(const k of p.o){const v=Math.ceil(p.w*Math.min(1.7,p.q*1.15));if(!v||!orn[k].hotovo||ornP[k]&&ornP[k].width===v)continue;
+function platna(){for(const p of polo)for(const k of p.o){const v=Math.ceil(p.w*Math.min(.9,p.q*.62)); // menší rozlišení schválně: hrany jsou měkké jako v předloze
+  if(!v||!orn[k].hotovo||ornP[k]&&ornP[k].width===v)continue;
   const c=ornP[k]||(ornP[k]=document.createElement('canvas'));c.width=c.height=v;c.getContext('2d').drawImage(orn[k],0,0,v,v)}}
-const svah=nahraj('svah.avif');
 // Řeka z tahů podle předlohy (Jan 22. 12. 2026 vybral „Hemžení plynulé“, ostatní varianty v _varianty-reky). Souřadnice obrazu.
 // Každý tah běží po proudu (s = 0 až 1) v poměrné vzdálenosti mezi břehy (u = 0 levý, 1 pravý).
 const hemzeni=(()=>{
@@ -121,6 +127,7 @@ function umisti(){ // obě loga se sítí leží na obloze přesně tam, kde v o
   obraz.style.setProperty('--s',c+'px');obraz.style.left=x+'px';obraz.style.top=yy+'px';
   // MyKosmos je uprostřed mezi horní hranou obrazovky a sítí
   vrchni.style.top=H<500?'':Math.max(0,(yy+15*c-vrchni.offsetHeight)/2)+'px';
+  podDole=spodni.offsetTop+spodni.offsetHeight;
 }
 // levý okraj obrazu: uprostřed je střed originálu
 // ornament s řekou je v předloze vlevo od středu o 7,6 % šířky; na úzké obrazovce by to při větším měřítku bylo víc, proto se posune
@@ -156,6 +163,8 @@ function nebe(r){
 // jak moc je údolí vidět, 0 až 1: v úvodu celé, při čtení zajede pod okraj, v závěru zase vyjede
 const videt=()=>Math.max(1-hladce(clamp(y/Math.min(H*1.2,(vrch-H)*.9))),hladce(clamp(((y+H-vrch)/H-.05)/1.55)));
 let prazdno=false;
+// tenké linky sítě se pro závěr překreslí z vektoru jednou, přesně ve velikosti, v jaké jsou vidět
+const sitP=i=>{const v=Math.ceil(1060*za.zn[2]*D);if(i.naturalWidth&&i.sirka!==v){const c=i.platno||(i.platno=document.createElement('canvas'));i.sirka=c.width=v;c.height=Math.ceil(v*920/1060);c.getContext('2d').drawImage(i,0,0,c.width,c.height)}return i.platno};
 function krajina(r,dt){
   const v=videt(),q=stop?0:y/H;otoc(dt,q);
   if(!v){ // schované údolí se nekreslí
@@ -169,17 +178,20 @@ function krajina(r,dt){
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,cB.width,cB.height);
   // souřadnice obrazu 1440 × 2036, zvětšené m-krát kolem bodu 640, py a posunuté o dy
   const Y1=Y0+560*dal,vrstva=(m,py,dy)=>g.setTransform(C*m*D,0,0,C*m*D,D*(X0+C*640*(1-m)),D*(Y0+C*(dy+py*(1-m))));
-  kopce.forEach(([b,o],i)=>{vrstva(1+z*i*.02,1700,(380-i*40)*dal/C);g.fillStyle=b;siroko(g,1+z*i*.02,X0,C,()=>g.fill(o))});
-  // hory jsou jako v předloze mírně průhledné: krytí 70 %, prosvítají jimi šestiúhelníky na obloze
-  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.fillStyle='rgba(0,0,0,.7)';g.fillRect(0,0,cB.width,cB.height);g.globalCompositeOperation='source-over';
+  kopce.forEach(([b,o],i)=>{vrstva(1+z*i*.02,1700,(380-i*40)*dal/C);g.fillStyle=b[R.kopce];siroko(g,1+z*i*.02,X0,C,()=>g.fill(o))});
+  // hory jsou jako v předloze mírně průhledné: krytí 70 %, v noci 92 %, prosvítají jimi šestiúhelníky na obloze
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.fillStyle=`rgba(0,0,0,${R.hory})`;g.fillRect(0,0,cB.width,cB.height);g.globalCompositeOperation='source-over';
   const mo=1+z*.04;vrstva(mo,1700,560*dal/C); // ornament se přibližuje také
-  zare(g,721,1507,290,190,'255,250,240',.36,.31);
-  for(const p of polo){ornament(p);g.drawImage(p.g.canvas,p.x,p.y,p.g.canvas.width/p.q,p.g.canvas.height/p.q)}
+  zare(g,...R.zare);
+  g.globalAlpha=R.orn; // ornament je jen naznačený, nesmí přebít logo a údolí
+  // světlé čáry ornamentu by v noci rušily podtitul a datum v úvodu: za textem jsou ztlumené, s rolováním se rozsvítí
+  const tlum=!noc||r||H<500?0:1-hladce(clamp(y/(H*.35)));
+  for(const p of polo){ornament(p);if(tlum)ztlum(p,(podDole-Y0)/C-p.y,tlum);g.drawImage(p.g.canvas,p.x,p.y,p.g.canvas.width/p.q,p.g.canvas.height/p.q)}
   g.globalAlpha=.8; // nad ornamentem jsou šestiúhelníky v předloze světlejší
   if(!atlas)for(const h of HX)if(h[7]>1200){const k=1+z*.1*h[9];hex(g,h,X0+(640+(h[6]-640)*k)*C,Y1+(1700+(h[7]-1700)*k)*C,C*k)}
   g.globalAlpha=1;
   // síť za závěrečným logem se kreslí sem; otáčené obrázky v HTML Safari zpomalovaly
-  if(kz)for(const [i,sx,sy,u] of [[s2,523.5,457,-1],[s1,549,457.5,1]])if(i.naturalWidth){
+  if(kz)for(const [i,sx,sy,u] of [[sitP(s2),523.5,457,-1],[sitP(s1),549,457.5,1]])if(i){
     const a=u*Math.sin(cas*.12)*.087,c=Math.cos(a)*zn[2]*D,n=Math.sin(a)*zn[2]*D;g.globalAlpha=kz;
     g.setTransform(c,n,-n,c,(zn[0]+sx*zn[2])*D,(zn[1]+sy*zn[2])*D);g.drawImage(i,-sx,-sy,1060,920)}
   g.globalAlpha=1;
@@ -211,6 +223,10 @@ function otoc(dt,q){
   if(stop)return;
   const dq=qMin===null?0:q-qMin;qMin=q;
   for(let k=0;k<4;k++)uhel[k]=(uhel[k]+dq*[-21,27,-33,44][k]+dt*[-1.6,2.2,-2.8,3.6][k])%360;
+}
+function ztlum(p,d,k){ // po ornamentu zůstává v plátně nastavené destination-in
+  if(d<=0)return;const g=p.g,m=g.createLinearGradient(0,d-30,0,d+70);m.addColorStop(0,`rgba(0,0,0,${1-.8*k})`);m.addColorStop(1,'#000');
+  g.fillStyle=m;g.fillRect(0,0,p.w+1,p.h+1);
 }
 function ornament(p){
   const g=p.g,r=p.w/2;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,g.canvas.width,g.canvas.height);
@@ -264,6 +280,26 @@ addEventListener('resize',()=>{rozmer();krok(0,1)});
 const klid=$('.klid');klid.hidden=false;menu.addEventListener('toggle',lista);lista();
 const popis=()=>{klid.setAttribute('aria-label',stop?klid.dataset.play:klid.dataset.pause);klid.title=klid.getAttribute('aria-label');klid.querySelector('path').setAttribute('d',stop?'M5 3l12 7-12 7z':'M5 3h3.5v14H5zM11.5 3H15v14h-3.5z')};
 klid.onclick=()=>{stop=!stop;popis();umisti();spust()};
+
+// přepínač den / noc: nové obrázky se nejdřív načtou a pak se vše vymění naráz, stránka zůstane na místě
+const rezim=$('.rezim'),jazyk=$('.jazyk'),barva=$('meta[name=theme-color]'),kresby=[...document.images].map(i=>[i,i.getAttribute('src').slice(A.length)]);
+const vzhled=()=>{
+  koren.classList.toggle('noc',noc);barva.content=noc?'#14291f':'#feedcd';
+  for(const [i,n] of kresby)if(i.getAttribute('src')!==cesta(n,noc))i.src=cesta(n,noc);
+  rezim.setAttribute('aria-label',noc?rezim.dataset.den:rezim.dataset.noc);rezim.title=rezim.getAttribute('aria-label');
+  let ulozeno=0;try{ulozeno=localStorage.getItem('hadaya-rezim')===(noc?'noc':'den')}catch(e){}
+  jazyk.search=noc&&!ulozeno?'?noc':''; // kde si prohlížeč volbu nepamatuje, přenese ji do druhého jazyka odkaz
+};
+for(const i of [s1,s2])i.addEventListener('load',()=>{i.sirka=0;krok(0,1)});
+let meni=false;
+rezim.hidden=false;rezim.onclick=async()=>{
+  if(meni)return;meni=true;const v=!noc,n=sada(v);
+  await Promise.race([Promise.all([n.atlas,n.svah,...n.skvrny,...kresby.map(k=>nahraj(k[1],v))].map(i=>i.hotov)),new Promise(r=>setTimeout(r,6000))]);
+  noc=v;R=noc?NOC:DEN;try{localStorage.setItem('hadaya-rezim',noc?'noc':'den')}catch(e){}
+  for(const i of [svah,...skvrny]){i.onload=i.onerror=null;i.src='data:,'} // staré obrázky hned uvolnit z paměti
+  ({atlas,svah,skvrny}=n);const a=atlas;a.hotov.then(()=>{a.hotovo=true;if(atlas===a)rozrez()});
+  vzhled();krok(0,1);meni=false};
+vzhled();
 menu.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>menu.open=false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.firstElementChild.focus()}});
 addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
