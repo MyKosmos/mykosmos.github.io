@@ -11,8 +11,9 @@ let HX=[],W=1,H=1,D=1,S=1,L=1,P=1,posun=0,vrch=1e9,delka=1,cas=0,y=scrollY,beh=0
 // složení obrazu na obrazovce v úvodu a v závěru: C měřítko, d kolik obrazu je vidět pod pramenem řeky, spodek, zn = poloha a měřítko loga, měřítko obrazu, horní okraj sítě
 let uv={C:1,d:246,spodek:1,zn:[0,0,1,1,0]},za={C:1,d:246,spodek:1,zn:[0,0,1,1,0]}
 // Denní a noční režim (Jan 22. 12.). Noc má vlastní obrázky ve složce noc/ a tyto hodnoty:
-// kopce = barva v seznamu kopců, hory = krytí hor (ve dne 70 % jako v předloze), zare = světlo nad údolím, orn = krytí ornamentu (na tmě bílá svítí víc)
-const DEN={kopce:0,hory:.7,zare:[721,1507,290,190,'255,250,240',.36,.31],orn:.7},NOC={kopce:1,hory:.92,zare:[630,1530,430,300,'255,226,170',.8,.3],orn:.4};
+// kopce = barva v seznamu kopců, hory = krytí hor (ve dne 70 % jako v předloze), zare = světlo nad údolím, orn = krytí ornamentu (na tmě bílá svítí víc),
+// reka = barvy tahů řeky: V tělo, O vložené tahy, C tenké linky a břehy (noc: Jan vybral č. 9 z nocni-navrhy/barvy-reky)
+const DEN={kopce:0,hory:.7,zare:[721,1507,290,190,'255,250,240',.36,.31],orn:.7,reka:{V:'#62d3d6',O:'#ff9160',C:'#eee0d8'}},NOC={kopce:1,hory:.92,zare:[630,1530,430,300,'255,226,170',.8,.3],orn:.4,reka:{V:'#1b4f5a',O:'#c67a3d',C:'#46a3a3'}};
 const koren=document.documentElement;let noc=koren.classList.contains('noc'),R=noc?NOC:DEN,podDole=0; // podDole = spodní okraj data v úvodu
 const cesta=(n,v)=>A+(v?'noc/'+n.replace('.avif','.webp').replace('tmave','svetle'):n);
 // AVIF je menší; kde ho prohlížeč neumí, načte se stejný obrázek ve WebP
@@ -54,7 +55,7 @@ for(let i=0;i<=N;i++){const x=i/N*(B.length-1),k=Math.min(B.length-2,x|0),t=x-k,
   const o=[0,1,2,3].map(c=>{const [a,b,d,e]=p.map(q=>q[c]);return .5*(2*b+(d-a)*t+(2*a-5*b+4*d-e)*t*t+(3*b-a-3*d+e)*t*t*t)});o.push(Math.hypot(o[2]-o[0],o[3]-o[1]));T.push(o)}
 const bod=(s,u)=>{const x=Math.max(0,Math.min(N-.001,s*N)),k=x|0,t=x-k,a=T[k],b=T[k+1],m=(c)=>a[c]+(b[c]-a[c])*t,lx=m(0),ly=m(1);return [lx+(m(2)-lx)*u,ly+(m(3)-ly)*u,m(4)]};
 let sem=7;const rnd=()=>{sem=(sem*16807)%2147483647;return sem/2147483647};
-const V='#62d3d6',O='#ff9160',C='#eee0d8',_=0;
+const V='V',O='O',C='C'; // barvy jsou v DEN.reka a NOC.reka
 const tah=(b,u,w,s0=0,s1=1,a=1,k=1)=>({b,u,w,s0,s1,a,k,p:rnd()*6.28,q:rnd()*6.28,r:rnd()*6.28,f:5+rnd()*6,g:11+rnd()*9,z:.6+rnd()*.8,j:rnd()*1e3});
 const tahy=[];
 const mezi=(a,b)=>a+(b-a)*rnd();
@@ -82,7 +83,7 @@ function stuha(g,h,uf,s0,s1,konec=.12){
 return (g,t)=>{g.beginPath();tahy.forEach((h,i)=>{const m=h.k<1?.8:1,d=tahy[i+1];
   stuha(g,h,s=>h.u+(h.m||1)*.02*Math.sin(h.f*s+h.p-t*.5*h.z)+m*(.042*Math.sin(h.f*1.3*s+h.q-t*1.7*h.z)+.024*Math.sin(h.g*1.6*s+h.r-t*2.9*h.z))*hladce(Math.min(1,s*6+.15)),h.s0,h.s1);
   // sousední tahy stejné barvy se vyplní najednou, Safari je jinak kreslí pomalu
-  if(!d||d.b!==h.b||d.a!==h.a){g.globalAlpha=h.a;g.fillStyle=h.b;g.fill();g.beginPath()}});g.globalAlpha=1}
+  if(!d||d.b!==h.b||d.a!==h.a){g.globalAlpha=h.a;g.fillStyle=R.reka[h.b];g.fill();g.beginPath()}});g.globalAlpha=1}
 })();
 const gR=document.createElement('canvas').getContext('2d'); // malé plátno pro řeku
 const pomoc=()=>document.createElement('canvas').getContext('2d');
@@ -202,7 +203,7 @@ function krajina(r,dt){
     // když se na telefonu sbalí lišta prohlížeče, pod obrazem se odkryje proužek; doplní se zrcadlově
     if(Y0+C*(1790+246*mb)<H){g.save();g.transform(1,0,0,-1,0,4070);g.drawImage(svah,-700,1300,2840,736);g.restore()}});
   if(svah.naturalWidth&&Y0+1770*C<H){ // řeka se překresluje 24krát za sekundu, při rolování se čáry hemží rychleji
-    const t=Math.floor((2+cas+q*1.5)*24)/24,k=t+'/'+gR.q;
+    const t=Math.floor((2+cas+q*1.5)*24)/24,k=t+'/'+gR.q+noc;
     if(k!==gR.k){gR.k=k;gR.setTransform(1,0,0,1,0,0);gR.clearRect(0,0,gR.canvas.width,gR.canvas.height);gR.setTransform(gR.q,0,0,gR.q,-390*gR.q,-1770*gR.q);hemzeni(gR,t)}
     g.drawImage(gR.canvas,390,1770,gR.canvas.width/gR.q,gR.canvas.height/gR.q)}
 }
