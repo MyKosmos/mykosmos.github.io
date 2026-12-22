@@ -6,9 +6,8 @@ const $=s=>document.querySelector(s),A=document.currentScript.dataset.assets;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),hladce=t=>t*t*(3-2*t);
 const okno=$('#scena'),cF=$('#hx'),cB=$('#hd'),cN=$('#blizko'),znak=$('.logo-konec'),udoli=$('.udoli'),napis=$('.udoli>div');
 const obraz=$('.obraz'),vrchni=$('.vrch'),spodni=$('.pod'),s1=$('#s1'),s2=$('#s2'),logo=$('.logo');
-const omezit=matchMedia('(prefers-reduced-motion: reduce)');
-let stop=omezit.matches; // true = nic se nehýbe samo
-let HX=[],W=1,H=1,D=1,S=1,L=1,P=1,posun=0,vrch=1e9,delka=1,pata=0,cas=0,y=scrollY,beh=0,posl=-1e4,maxY=1,lichy=0,kz=0; // kz = krytí závěrečného loga
+let stop=false; // true = nic se nehýbe samo. Pohyb běží hned na každém zařízení, i když má zapnuté „Omezit pohyb“ (Jan 22. 12.); zastaví ho tlačítko v liště
+let HX=[],W=1,H=1,D=1,S=1,L=1,P=1,posun=0,vrch=1e9,delka=1,cas=0,y=scrollY,beh=0,posl=-1e4,maxY=1,lichy=0,kz=0; // kz = krytí závěrečného loga
 // složení obrazu na obrazovce v úvodu a v závěru: C měřítko, d kolik obrazu je vidět pod pramenem řeky, spodek, zn = poloha a měřítko loga, měřítko obrazu, horní okraj sítě
 let uv={C:1,d:246,spodek:1,zn:[0,0,1,1,0]},za={C:1,d:246,spodek:1,zn:[0,0,1,1,0]}
 // AVIF je menší; kde ho prohlížeč neumí, načte se stejný obrázek ve WebP
@@ -94,11 +93,10 @@ function rozmer(){
   S=Math.max(H/1240,W/2000);P=Math.max(1540,H/S+340);
   const pul=W/2/S;posun=pul>720?pul-720:-(720-pul)*.55; // na široké obrazovce se obě půlky rozestoupí, na úzké přiblíží
   // závěr má rozložení originálu: pod datem logo se sítí, pod ním ornament, dole údolí s řekou; L = měřítko obrazu na obrazovce
-  pata=$('.pata').offsetHeight;
-  const datum=napis.firstElementChild,shora=H<500?52:datum.offsetTop+datum.offsetHeight+Math.min(26,H*.026),misto=H-pata*.9-shora;
+  const datum=napis.firstElementChild,shora=H<500?52:datum.offsetTop+datum.offsetHeight+Math.min(26,H*.026),misto=H-shora;
   L=Math.min(misto/(1200+(H<500?100:246)),W*.8/793);
   // logo se sítí má vůči obrazovce velikost jako v předloze: 55 % šířky, 28 % výšky
-  za=slozeni(L,Math.min(246,misto/L-1200),Math.min(W*.55/793,(H-pata*.9)*.28/567),H,pata*.9);
+  za=slozeni(L,Math.min(246,misto/L-1200),Math.min(W*.55/793,H*.28/567),H,0);
   // úvod je celá předloha (výška 2036 bodů) přes viditelnou plochu, takže logo, síť, ornament i údolí jsou na svých místech; naležato jen výřez od sítě dolů
   const V=$('.uvod').offsetHeight,c=Math.min(W*.55/793,V*.28/567);let C=Math.min(V/2036,W*.8/793);
   if(H<500)for(let i=0;i<12;i++)C=Math.min(V/(796+855*clamp(c/C,.68,1)),W*.8/793);
@@ -106,7 +104,7 @@ function rozmer(){
   for(const c of [cF,cB,cN]){c.width=Math.round(W*D);c.height=Math.round(H*D)}
   for(const p of polo){p.q=Math.min(1.6,Math.max(L,uv.C)*D*1.1);p.g.canvas.width=Math.ceil(p.w*p.q);p.g.canvas.height=Math.ceil(p.h*p.q)}
   platna();
-  gR.q=Math.min(2,Math.max(L,uv.C)*D*1.12);gR.canvas.width=Math.ceil(680*gR.q);gR.canvas.height=Math.ceil(266*gR.q);
+  gR.q=Math.min(2,Math.max(L,uv.C)*D*1.12);gR.canvas.width=Math.ceil(680*gR.q);gR.canvas.height=Math.ceil(266*gR.q);gR.k=''; // změna velikosti plátno vymaže, řeka se musí nakreslit znovu, i když pohyb stojí
   vrch=udoli.getBoundingClientRect().top+scrollY;delka=udoli.offsetHeight;
   maxY=Math.max(1,document.documentElement.scrollHeight-H);
   umisti();zmerBloky();mizeni();
@@ -165,9 +163,8 @@ function krajina(r,dt){
     prazdno=true;return}
   prazdno=false;
   const o=r?za:uv,zn=o.zn,z=v,C=o.C*(stop?1:.8+.2*v),mb=1+z*.12;
-  const lista=clamp(y+H-(maxY+H-pata),0,pata)*.9; // nad patičkou se krajina zvedne
   // schované údolí leží celé pod okrajem; kopce a ornament zajíždějí o něco rychleji než svah
-  const dal=(1-v)*.5*C,py0=o.spodek-o.d*o.C-lista+(1-v)*(H-o.spodek+o.d*o.C+600*C);
+  const dal=(1-v)*.5*C,py0=o.spodek-o.d*o.C+(1-v)*(H-o.spodek+o.d*o.C+600*C);
   const X0=levy(C),Y0=py0-1790*C;let g=cB.getContext('2d');
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,cB.width,cB.height);
   // souřadnice obrazu 1440 × 2036, zvětšené m-krát kolem bodu 640, py a posunuté o dy
@@ -254,7 +251,11 @@ function mizeni(){
   for(const b of bloky){const t=b.t-scrollY,d=Math.min(84,b.t),m=t<d&&t+b.v>0?`linear-gradient(transparent ${Math.round(d-38-t)}px,#000 ${Math.round(d-t)}px)`:'';
     if(m!==b.m){b.m=m;b.e.style.webkitMaskImage=b.e.style.maskImage=m}}
 }
-const menu=$('.menu'),hlava=$('.hlava'),lista=()=>hlava.classList.toggle('videt',scrollY>6||menu.open);
+const menu=$('.menu'),hlava=$('.hlava'),patka=$('.pata'),lista=()=>{
+  hlava.classList.toggle('videt',scrollY>6||menu.open);
+  patka.classList.toggle('videt',document.documentElement.scrollHeight-innerHeight-scrollY<8); // patička naběhne až na úplném konci
+};
+addEventListener('resize',()=>lista());
 addEventListener('scroll',()=>{lista();mizeni();posl=performance.now();if(stop)krok(0,1)},{passive:true});
 let w0=0,h0=0;
 new ResizeObserver(()=>{if(innerWidth!==w0||document.body.offsetHeight!==h0){w0=innerWidth;h0=document.body.offsetHeight;rozmer();krok(0,1)}}).observe(document.body);
@@ -263,7 +264,6 @@ addEventListener('resize',()=>{rozmer();krok(0,1)});
 const klid=$('.klid');klid.hidden=false;menu.addEventListener('toggle',lista);lista();
 const popis=()=>{klid.setAttribute('aria-label',stop?klid.dataset.play:klid.dataset.pause);klid.title=klid.getAttribute('aria-label');klid.querySelector('path').setAttribute('d',stop?'M5 3l12 7-12 7z':'M5 3h3.5v14H5zM11.5 3H15v14h-3.5z')};
 klid.onclick=()=>{stop=!stop;popis();umisti();spust()};
-omezit.addEventListener('change',()=>{stop=omezit.matches;popis();umisti();spust()});
 menu.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>menu.open=false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.firstElementChild.focus()}});
 addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
